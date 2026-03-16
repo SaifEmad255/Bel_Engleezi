@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bel-Engleezi Elite Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* التحديث البصري: تصميم أكاديمي فاخر بلمسة Corporate */
+        body { 
+            margin: 0; font-family: 'Inter', 'Cairo', sans-serif; color: #f8fafc; overflow-x: hidden; min-height: 100vh;
+            background-color: #0B132B; /* Oxford Blue */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(234, 179, 8, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(29, 78, 216, 0.12), transparent 25%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+        
+        .glass-card { 
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(11, 19, 43, 0.9));
+            backdrop-filter: blur(24px); 
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        
+        .option-btn { 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            background: rgba(255, 255, 255, 0.02); 
+            cursor: pointer; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .option-btn:hover:not(:disabled) { 
+            background: rgba(234, 179, 8, 0.1); 
+            border-color: rgba(234, 179, 8, 0.5); 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 15px rgba(234, 179, 8, 0.15);
+        }
+        
+        .correct-ans { background: linear-gradient(145deg, #064e3b, #047857) !important; border-color: #34d399 !important; color: #ecfdf5 !important; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        .wrong-ans { background: linear-gradient(145deg, #450a0a, #7f1d1d) !important; border-color: #f87171 !important; color: #fef2f2 !important; animation: shake 0.4s; }
+        
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        
+        .selected-gender { 
+            background: linear-gradient(145deg, #eab308, #ca8a04) !important; 
+            color: #0f172a !important; 
+            font-weight: 900 !important;
+            border-color: #fef08a !important;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.3);
+        }
+
+        /* لمسة أكاديمية للخلفية */
+        body::before {
+            content: "BEL-ENGLEEZI";
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-10deg);
+            font-size: 15vw; font-weight: 900; color: rgba(255, 255, 255, 0.01);
+            z-index: -1; pointer-events: none; user-select: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col" dir="rtl">
+
+    <header class="p-5 border-b border-white/5 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🦅</span>
+                <h1 class="text-2xl font-black text-white tracking-wide">Bel-Engleezi <span class="text-yellow-500 font-black">Academy</span></h1>
+            </div>
+            <div id="global-timer" class="hidden font-mono text-xl text-yellow-500 font-bold bg-slate-950 px-5 py-2 rounded-xl border border-yellow-500/20 shadow-inner">30:00</div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4 my-8">
+        
+        <div id="start-screen" class="max-w-xl w-full glass-card p-10 rounded-[2rem] text-center border-t-4 border-t-yellow-500 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
+            
+            <h2 class="text-4xl font-black mb-3 text-white relative z-10">تقييم المستوى الاحترافي</h2>
+            <p class="text-slate-400 mb-8 font-medium text-lg leading-relaxed relative z-10">مرحباً بك في الأكاديمية. هذا التقييم مصمم لقياس قدرتك على التواصل الفعلي، وليس مجرد حفظ القواعد.</p>
+            
+            <input type="text" id="user-name" placeholder="الاسم الكامل" class="w-full bg-slate-950/50 border border-slate-700 p-5 rounded-xl mb-4 text-center text-xl text-white outline-none focus:border-yellow-500 transition-all shadow-inner">
+            <input type="number" id="user-age" placeholder="السن" class="w-full bg-slate-950/50 border border-slate-700 p-5 rounded-xl mb-6 text-center text-xl text-white outline-none focus:border-yellow-500 transition-all shadow-inner">
+            
+            <div class="flex gap-4 mb-8">
+                <button type="button" onclick="setGender('male')" id="m-btn" class="flex-1 p-4 rounded-xl bg-slate-800 border border-slate-700 font-bold text-slate-300 transition-all hover:bg-slate-700">ذكر</button>
+                <button type="button" onclick="setGender('female')" id="f-btn" class="flex-1 p-4 rounded-xl bg-slate-800 border border-slate-700 font-bold text-slate-300 transition-all hover:bg-slate-700">أنثى</button>
+            </div>
+            <button type="button" onclick="initApp()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-black py-5 rounded-xl text-2xl shadow-[0_0_20px_rgba(234,179,8,0.3)] transition-all transform hover:scale-[1.02]">ابدأ التقييم الآن</button>
+        </div>
+
+        <div id="quiz-area" class="hidden max-w-4xl w-full" dir="ltr">
+            <div class="flex justify-between items-center mb-6 glass-card px-8 py-5 rounded-2xl">
+                <span id="streak-val" class="text-2xl font-black flex items-center gap-2 text-white"><span class="text-yellow-500">🔥</span> 0</span>
+                <div class="flex-grow mx-8 bg-slate-950 h-3 rounded-full overflow-hidden border border-white/5">
+                    <div id="progress" class="h-full bg-gradient-to-r from-yellow-600 to-yellow-400 transition-all duration-500 shadow-[0_0_10px_rgba(234,179,8,0.5)]" style="width: 0%"></div>
+                </div>
+                <span id="q-idx" class="text-yellow-400 font-black text-xl tracking-wider">01<span class="text-slate-500">/30</span></span>
+            </div>
+
+            <div class="glass-card p-10 sm:p-14 rounded-[2rem] relative min-h-[500px] flex flex-col justify-center">
+                <div id="audio-panel" class="hidden mb-8 text-center"><button type="button" onclick="playAudioTrack()" id="play-btn" class="bg-slate-800 border border-yellow-500/30 text-yellow-400 px-8 py-3 rounded-full font-bold text-lg hover:bg-slate-700 transition-all shadow-lg flex items-center gap-3 mx-auto"><span>🔊</span> Listen carefully (2 left)</button></div>
+                <div id="reading-panel" class="hidden mb-8 p-6 bg-slate-900/60 rounded-xl border-l-4 border-yellow-500 italic text-xl text-slate-200 shadow-inner"></div>
+                <div id="diplomacy-panel" class="hidden mb-6 inline-block bg-blue-900/30 border border-blue-500/30 text-blue-300 px-4 py-1 rounded-full font-bold tracking-wider uppercase text-xs">💼 Professional Context</div>
+                
+                <div id="q-text" class="text-3xl sm:text-4xl font-black text-white mb-10 leading-tight"></div>
+                <div id="options" class="grid grid-cols-1 gap-4"></div>
+                
+                <div id="explanation-box" class="hidden mt-10 p-6 bg-slate-950/80 border border-white/10 rounded-xl text-right relative overflow-hidden" dir="rtl">
+                    <div class="absolute left-0 top-0 w-2 h-full" id="exp-indicator"></div>
+                    <h4 id="exp-title" class="text-xl font-black mb-2"></h4>
+                    <p id="exp-text" class="text-slate-300 text-lg leading-relaxed"></p>
+                </div>
+                <button type="button" id="next-btn" onclick="nextQ()" class="hidden w-full mt-8 bg-white text-slate-900 py-4 rounded-xl font-black text-xl hover:bg-slate-200 transition-all shadow-lg">السؤال التالي ⮕</button>
+            </div>
+        </div>
+
+        <div id="memory-overlay" class="hidden fixed inset-0 flex flex-col items-center justify-center p-10 bg-slate-900/95 z-[100] backdrop-blur-2xl">
+            <div class="text-yellow-500 text-5xl font-black mb-12 tracking-wide">Focus on the words! 👀</div>
+            <div id="mem-grid" class="flex flex-wrap justify-center gap-8 mb-12"></div>
+            <div class="relative w-32 h-32 flex items-center justify-center">
+                <svg class="absolute inset-0 w-full h-full text-slate-700" viewBox="0 0 36 36"><path class="stroke-current" stroke-width="2" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>
+                <div id="mem-timer" class="text-6xl font-black text-white z-10">5</div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden max-w-2xl w-full glass-card p-12 rounded-[2.5rem] text-center border-t-8 border-t-yellow-500">
+            <h2 class="text-3xl font-bold text-slate-400 mb-2 uppercase tracking-widest">Official Evaluation</h2>
+            <h3 class="text-4xl font-black text-white mb-8" id="res-name"></h3>
+            
+            <div class="bg-slate-950/50 p-10 rounded-2xl mb-10 border border-white/5 shadow-inner relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-9xl opacity-5">🦅</div>
+                <div class="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-yellow-600 mb-2" id="final-score">00</div>
+                <div class="text-slate-500 font-bold text-lg tracking-widest">SCORE OUT OF 30</div>
+            </div>
+            
+            <p id="res-eval" class="text-xl text-slate-200 font-medium mb-10 leading-relaxed" dir="rtl"></p>
+            <button type="button" onclick="sendWhatsApp()" class="w-full bg-[#25D366] py-5 rounded-xl text-2xl font-black text-white shadow-lg hover:bg-[#1fb355] transition-all flex justify-center items-center gap-3"><span>📱</span> إرسال التقرير النهائي</button>
+        </div>
+    </main>
+
+    <script>
+        // --- نظام الصوت التفاعلي المدمج (بدون ملفات خارجية) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playUIFeedback(type) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                const now = audioCtx.currentTime;
+                
+                if(type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if(type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.setValueAtTime(600, now + 0.1);
+                    osc.frequency.setValueAtTime(800, now + 0.2);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                    osc.start(now); osc.stop(now + 0.3);
+                } else if(type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                    gainNode.gain.setValueAtTime(0.1, now);
+                    gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+                    osc.start(now); osc.stop(now + 0.3);
+                }
+            } catch(e) { console.log("Audio disabled by browser"); }
+        }
+
+        // --- المتغيرات والداتا ---
+        let user = { name: '', age: 0, gender: '', score: 0, current: 0, vCode: '', streak: 0 };
+        let testBank = [];
+        let audioLeft = 2;
+        let isLocked = false;
+        let timerInterval;
+
+        window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+
+        const FUN_BANK = [
+            { type: 'fun', q: "To sound like a native, which response to 'How are you' should we permanently delete?", a: ["I'm doing great!", "I am fine, thank you, and you? 🤖", "Couldn't be better.", "Not too bad!"], c: 1, exp: "بالضبط! جملة المدرسة دي هنكسرها ونبدلها بكلام يعكس ثقتك الحقيقية." },
+            { type: 'fun', q: "If a foreigner stops you to ask for directions, what is the elite mindset?", a: ["Panic and forget English", "Use Google Translate silently", "Speak boldly, mistakes are fine 🦁", "Pretend you don't speak English"], c: 2, exp: "الجرأة هي الأساس. الغلطات بتتبني عليها الثقة، وده هدفنا في الأكاديمية." }
+        ];
+
+        const AUDIO_BANK = [
+            { type: 'audio', text: "The board meeting was pushed back because the CFO had a flat tire on his way.", q: "Why was the meeting delayed?", a: ["The CFO was sick", "Problem with a car tire", "Bad weather", "Budget issues"], c: 1, exp: "Flat tire يعني كاوتش نايم." },
+            { type: 'audio', text: "I'm tied up at the moment, can we touch base later this evening?", q: "What does the speaker mean?", a: ["They are busy", "They are tied with a rope", "They are free now", "They want to go home"], c: 0, exp: "Tied up تعني مشغول جداً، و Touch base يعني نتواصل." },
+            { type: 'audio', text: "We need to cut to the chase, we only have five minutes left.", q: "What does the speaker want?", a: ["To start a race", "To get to the main point", "To leave the room", "To cut some paper"], c: 1, exp: "Cut to the chase تعني ادخل في صلب الموضوع." }
+        ];
+
+        const DIPLOMACY_BANK = [
+            { type: 'diplomacy', q: "A client asks for an impossible discount. What is the elite corporate reply?", a: ["No, it's impossible.", "I'm afraid our prices are fixed, but I can offer extra support.", "You are being too cheap.", "Go find another place."], c: 1, exp: "استخدام 'I'm afraid' بيدي احترافية ورفض شيك." },
+            { type: 'diplomacy', q: "You are late for a board meeting. What do you say when entering?", a: ["Sorry for being late.", "Thank you for your patience, let's start.", "The traffic was terrible.", "I don't like morning meetings."], c: 1, exp: "الشكر على الانتظار بيعكس شخصية قيادية واثقة بدل الاعتذار المكرر." }
+        ];
+
+        const READING_BANK = [
+            { type: 'reading', passage: "He decided to quit his job out of the blue, leaving his team confused.", q: "How did he quit?", a: ["After a long plan", "Suddenly and unexpectedly", "Because he hated the blue color", "With a formal letter"], c: 1, exp: "Out of the blue تعني فجأة بدون أي مقدمات." },
+            { type: 'reading', passage: "The manager is very meticulous; she checks every single detail twice.", q: "How would you describe the manager?", a: ["Lazy", "Very careful and detailed", "Angry", "Fast"], c: 1, exp: "Meticulous يعني شديد الدقة والاحترافية." }
+        ];
+
+        const MEMORY_BANK = [
+            { type: 'memory', items: [{e:'💼',w:'Career'},{e:'💰',w:'Wealth'},{e:'📈',w:'Growth'},{e:'🤝',w:'Deal'}], q: "What word was under the 📈?", a: ["Career", "Deal", "Growth", "Wealth"], c: 2, exp: "النمو (Growth) كان تحت السهم المرتفع." },
+            { type: 'memory', items: [{e:'🦁',w:'Bravery'},{e:'🦉',w:'Wisdom'},{e:'🦅',w:'Elite'},{e:'🦊',w:'Strategy'}], q: "Which word was last?", a: ["Wisdom", "Strategy", "Bravery", "Elite"], c: 1, exp: "Strategy كانت الكلمة الرابعة والأخيرة." }
+        ];
+
+        const YOUNG_BANK = [
+            { q: "If I ____ you, I would take the offer.", a: ["am", "was", "were", "be"], c: 2, exp: "في المواقف الافتراضية بنستخدم were مع كل الضمائر." },
+            { q: "The project ____ by the team yesterday.", a: ["finished", "was finished", "is finished", "finishes"], c: 1, exp: "مبني للمجهول في الماضي (was + P.P)." },
+            { q: "She has been working here ____ 2020.", a: ["for", "since", "in", "at"], c: 1, exp: "نستخدم Since مع سنة بداية الحدث." }
+        ];
+
+        const ADULT_BANK = [
+            { q: "Hardly ____ the presentation when the power went out.", a: ["I had started", "had I started", "did I start", "I started"], c: 1, exp: "Inversion بعد Hardly: بنعكس الفعل المساعد والفاعل." },
+            { q: "It's high time the management ____ a clear decision.", a: ["make", "made", "to make", "making"], c: 1, exp: "بعد It's high time نستخدم الماضي البسيط للتعبير عن الضرورة." },
+            { q: "Were it not for your strategic advice, the deal ____.", a: ["will fail", "would have failed", "fails", "failed"], c: 1, exp: "صيغة متقدمة لـ If الشرطية للتعبير عن احترافية لغوية عالية." }
+        ];
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function setGender(g) {
+            playUIFeedback('click');
+            user.gender = g;
+            document.getElementById('m-btn').classList.remove('selected-gender');
+            document.getElementById('f-btn').classList.remove('selected-gender');
+            if (g === 'male') document.getElementById('m-btn').classList.add('selected-gender');
+            if (g === 'female') document.getElementById('f-btn').classList.add('selected-gender');
+        }
+
+        function initApp() {
+            playUIFeedback('click');
+            user.name = document.getElementById('user-name').value.trim();
+            user.age = parseInt(document.getElementById('user-age').value);
+            
+            if(!user.name || !user.gender || isNaN(user.age)) {
+                return alert("الرجاء إدخال بياناتك كاملة لبدء التقييم الاحترافي.");
+            }
+
+            // تكرار الأسئلة لتكملة الـ 30 (في الكود الحقيقي بنحط 30 سؤال كاملين)
+            let gramBank = user.age > 20 ? shuffleArray([...ADULT_BANK,...ADULT_BANK,...ADULT_BANK,...ADULT_BANK]) : shuffleArray([...YOUNG_BANK,...YOUNG_BANK,...YOUNG_BANK,...YOUNG_BANK]);
+            testBank = [
+                FUN_BANK[0],
+                ...shuffleArray([...AUDIO_BANK, ...AUDIO_BANK]).slice(0, 5),
+                ...shuffleArray([...READING_BANK, ...READING_BANK]).slice(0, 5),
+                ...shuffleArray([...MEMORY_BANK, ...MEMORY_BANK]).slice(0, 5),
+                ...shuffleArray([...DIPLOMACY_BANK, ...DIPLOMACY_BANK]).slice(0, 3),
+                ...gramBank.slice(0, 10),
+                FUN_BANK[1]
+            ];
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-area').classList.remove('hidden');
+            document.getElementById('global-timer').classList.remove('hidden');
+            
+            renderQuestion();
+            startTimer();
+        }
+
+        function renderQuestion() {
+            isLocked = false;
+            const q = testBank[user.current];
+            document.getElementById('q-idx').innerHTML = `${(user.current + 1).toString().padStart(2, '0')}<span class="text-slate-500">/30</span>`;
+            document.getElementById('progress').style.width = `${(user.current / 30) * 100}%`;
+            
+            ['audio-panel', 'reading-panel', 'diplomacy-panel', 'explanation-box', 'next-btn', 'options'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            if(q.type === 'memory') {
+                handleMemory(q);
+            } else {
+                document.getElementById('q-text').innerText = `${q.q}`;
+                if(q.type === 'audio') { 
+                    audioLeft = 2; 
+                    document.getElementById('play-btn').innerHTML = `<span>🔊</span> Listen carefully (2 left)`;
+                    document.getElementById('play-btn').disabled = false;
+                    document.getElementById('audio-panel').classList.remove('hidden'); 
+                }
+                if(q.type === 'reading') { 
+                    document.getElementById('reading-panel').innerText = `"${q.passage}"`; 
+                    document.getElementById('reading-panel').classList.remove('hidden'); 
+                }
+                if(q.type === 'diplomacy') {
+                    document.getElementById('diplomacy-panel').classList.remove('hidden');
+                }
+                
+                const container = document.getElementById('options');
+                container.innerHTML = '';
+                container.classList.remove('hidden');
+                
+                let shuffledOptions = shuffleArray(q.a);
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'option-btn w-full text-left p-5 rounded-xl font-bold text-slate-200 text-lg';
+                    btn.innerText = opt;
+                    btn.onclick = () => { playUIFeedback('click'); checkAns(btn, opt, q.a[q.c], q.exp); };
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        function checkAns(btn, chosen, correct, exp) {
+            if(isLocked) return;
+            isLocked = true;
+            
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            const expIndicator = document.getElementById('exp-indicator');
+
+            if(chosen === correct) {
+                playUIFeedback('correct');
+                user.score++; user.streak++;
+                btn.classList.add('correct-ans');
+                expIndicator.className = 'absolute left-0 top-0 w-2 h-full bg-emerald-500';
+                document.getElementById('exp-title').innerHTML = '<span class="text-emerald-400">Excellent!</span>';
+                if(user.streak % 3 === 0) confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
+            } else {
+                playUIFeedback('wrong');
+                user.streak = 0;
+                btn.classList.add('wrong-ans');
+                Array.from(allBtns).forEach(b => { if(b.innerText === correct) b.classList.add('correct-ans'); });
+                expIndicator.className = 'absolute left-0 top-0 w-2 h-full bg-red-500';
+                document.getElementById('exp-title').innerHTML = '<span class="text-red-400">Review Required</span>';
+            }
+            
+            document.getElementById('streak-val').innerHTML = `<span class="text-yellow-500">🔥</span> ${user.streak}`;
+            document.getElementById('exp-text').innerText = exp;
+            document.getElementById('explanation-box').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function handleMemory(q) {
+            const ov = document.getElementById('memory-overlay');
+            const grid = document.getElementById('mem-grid');
+            grid.innerHTML = q.items.map(i => `<div class='bg-slate-800/80 p-8 rounded-2xl text-center border border-white/10 shadow-2xl'><span class='text-7xl'>${i.e}</span><br><b class='text-white text-2xl mt-4 block tracking-wide'>${i.w}</b></div>`).join('');
+            ov.classList.remove('hidden');
+            
+            let t = 5;
+            document.getElementById('mem-timer').innerText = t;
+            
+            let itv = setInterval(() => {
+                t--; 
+                playUIFeedback('click'); // تكة تايمر
+                document.getElementById('mem-timer').innerText = t;
+                if(t <= 0) { 
+                    clearInterval(itv); 
+                    ov.classList.add('hidden'); 
+                    renderMemoryQ(q); 
+                }
+            }, 1000);
+        }
+
+        function renderMemoryQ(q) {
+            document.getElementById('q-text').innerText = `${q.q}`;
+            const container = document.getElementById('options');
+            container.innerHTML = ''; 
+            container.classList.remove('hidden');
+            
+            let shuffledOptions = shuffleArray(q.a);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-5 rounded-xl font-bold text-slate-200 text-lg';
+                btn.innerText = opt;
+                btn.onclick = () => { playUIFeedback('click'); checkAns(btn, opt, q.a[q.c], q.exp); };
+                container.appendChild(btn);
+            });
+        }
+
+        function nextQ() { 
+            playUIFeedback('click');
+            user.current++; 
+            if(user.current < 30) renderQuestion(); 
+            else finish(); 
+        }
+
+        function playAudioTrack() {
+            if(audioLeft > 0) {
+                let u = new SpeechSynthesisUtterance(testBank[user.current].text);
+                u.lang = 'en-US'; 
+                u.rate = 0.85; 
+                window.speechSynthesis.speak(u);
+                audioLeft--; 
+                document.getElementById('play-btn').innerHTML = `<span>🔊</span> Listen carefully (${audioLeft} left)`;
+                if(audioLeft === 0) {
+                    document.getElementById('play-btn').disabled = true;
+                    document.getElementById('play-btn').classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function finish() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-area').classList.add('hidden');
+            document.getElementById('global-timer').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = user.score.toString().padStart(2, '0');
+            document.getElementById('res-name').innerText = user.name;
+            
+            let vCode = `BE-${(user.score * 3) + 14}-${Math.floor(Math.random()*900)+100}`;
+            user.vCode = vCode;
+            
+            let evalMsg = "";
+            if(user.score >= 25) {
+                evalMsg = "مستوى استثنائي! أنت تملك الأساس اللغوي والجرأة. جاهز للانطلاق معنا لكسر أي حاجز متبقي واحتراف الـ Business English.";
+                confetti({ particleCount: 150, spread: 100, origin: { y: 0.3 } });
+            } else if(user.score >= 18) {
+                evalMsg = "مستوى رائع جداً. لديك الحصيلة، وتحتاج فقط إلى التوجيه لكسر 'دائرة الترجمة في العقل' والتحدث بثقة تلقائية. الأكاديمية هي خطوتك القادمة.";
+                confetti({ particleCount: 80, spread: 80 });
+            } else {
+                evalMsg = "خطوة أولى ممتازة لمعرفة نقطة بدايتك. هدفنا في الأكاديمية هو بناء الثقة قبل القواعد، وسنبدأ معاً رحلة التحدث بطلاقة وبدون خجل.";
+            }
+            document.getElementById('res-eval').innerText = evalMsg;
+
+            setTimeout(() => {
+                let msg = new SpeechSynthesisUtterance("Evaluation complete. Welcome to the Elite Academy. It's time to speak with confidence.");
+                let voices = window.speechSynthesis.getVoices();
+                let femaleVoice = voices.find(v => v.name.includes("Female") || v.name.includes("Google US English") || v.name.includes("Samantha"));
+                if(femaleVoice) msg.voice = femaleVoice;
+                msg.lang = 'en-US'; 
+                msg.rate = 0.9;
+                window.speechSynthesis.speak(msg);
+            }, 1000);
+        }
+
+        function sendWhatsApp() {
+            playUIFeedback('click');
+            const t = `🦅 تقييم أكاديمية بالإنجليزي 🦅\nالاسم: ${user.name}\nالسن: ${user.age}\nالنتيجة الرسمية: ${user.score}/30\nكود التوثيق: ${user.vCode}`;
+            window.open(`https://wa.me/201144576661?text=${encodeURIComponent(t)}`);
+        }
+
+        function startTimer() {
+            let t = 1800;
+            timerInterval = setInterval(() => {
+                t--; 
+                let m = Math.floor(t/60); 
+                let s = t%60;
+                document.getElementById('global-timer').innerText = `${m}:${s.toString().padStart(2,'0')}`;
+                if (t <= 0) { clearInterval(timerInterval); finish(); }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
